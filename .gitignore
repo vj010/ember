@@ -1,0 +1,5 @@
+*.test
+*.out
+.vscode/
+.idea/
+/data/
