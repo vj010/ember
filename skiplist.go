@@ -7,7 +7,7 @@ import (
 	"slices"
 )
 
-const NODE_OVERHEAD = 48
+const nodeOverhead = 48
 
 type Node struct {
 	key                  []byte
@@ -52,7 +52,7 @@ func (s *SkipList) insertOrOverwriteNode(key, value []byte, kind Kind) {
 	var startingNode *Node
 	var lowerLevelNewNode *Node
 	currentLaneCount := len(s.lanes)
-	var parentNodes []*Node
+	var parentNodes []*Node = make([]*Node, 0, currentLaneCount)
 	var oldValueLen int
 	var keyExists bool
 	for i := currentLaneCount - 1; i >= 0; i-- {
@@ -101,7 +101,7 @@ func (s *SkipList) insertOrOverwriteNode(key, value []byte, kind Kind) {
 	}
 	if newNodeAdded {
 		s.count++
-		s.approximateSize += len(key) + len(value) + NODE_OVERHEAD
+		s.approximateSize += len(key) + len(value) + nodeOverhead
 	}
 }
 
@@ -254,16 +254,18 @@ func (it *Iterator) Next() {
 	}
 }
 
+// The returned slice is owned by the skiplist; do not modify it
 func (it *Iterator) Key() []byte {
 	if it.currentNode != nil {
-		return clone(it.currentNode.key)
+		return it.currentNode.key
 	}
 	return nil
 }
 
+// The returned slice is owned by the skiplist; do not modify it
 func (it *Iterator) Value() []byte {
 	if it.currentNode != nil {
-		return clone(it.currentNode.val)
+		return it.currentNode.val
 	}
 	return nil
 }
