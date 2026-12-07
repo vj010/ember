@@ -105,7 +105,6 @@ func TestIteratorSeek(t *testing.T) {
 			if it.Valid() != tc.wantOK {
 				t.Fatalf("Valid = %v, want %v", it.Valid(), tc.wantOK)
 			}
-			// s.Print()
 			if tc.wantOK && (string(it.Key()) != tc.want || string(it.Value()) != tc.want+"!") {
 				t.Fatalf("Seek(%q) landed on %q=%q, want %q", tc.target, it.Key(), it.Value(), tc.want)
 			}

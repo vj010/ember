@@ -2,7 +2,6 @@ package ember
 
 import (
 	"bytes"
-	"fmt"
 	"math/rand/v2"
 	"slices"
 )
@@ -17,10 +16,6 @@ type Node struct {
 	lowerLevelNode       *Node
 	isHead               bool
 	kind                 Kind
-}
-
-func (n *Node) Print() {
-	fmt.Printf("(key:%v, val:%v, level:%v, nextCurrentLevelNode:%v, lowerLevelNode:%v, is Head:%v, kind:%v)", n.key, n.val, n.level, n.nextCurrentLevelNode, n.lowerLevelNode, n.isHead, n.kind)
 }
 
 type SkipList struct { /* head node, current height, count, approx size, random source */
@@ -150,18 +145,6 @@ func (s *SkipList) findParentOrExactNode(startingNode *Node, key []byte) (*Node,
 		return currentNode, true
 	}
 	return prevNode, false
-}
-
-func (s *SkipList) Print() {
-	for i, head := range s.lanes {
-		currentNode := head
-		fmt.Printf("lane:%v ", i)
-		for currentNode != nil {
-			fmt.Printf(" (key:%v, value:%v, level:%v, lowerLevelNode:%v) ", currentNode.key, currentNode.val, currentNode.level, currentNode.lowerLevelNode)
-			currentNode = currentNode.nextCurrentLevelNode
-		}
-		fmt.Print("\n")
-	}
 }
 
 // Delete records a tombstone for key (even if key was never written).

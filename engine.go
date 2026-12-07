@@ -63,13 +63,11 @@ func (e *Engine) Put(key, value []byte) error {
 }
 
 func (e *Engine) Get(key []byte) ([]byte, error) {
-	// e.memtable.Print()
 	if e.closed {
 		return nil, ErrClosed
 	}
 
 	val, kind, found := e.memtable.Lookup(key)
-	// fmt.Printf("Get(%q) = %q, %v; want %q\n", key, val, kind, KindPut)
 	if found && kind == KindPut {
 		return val, nil
 	}

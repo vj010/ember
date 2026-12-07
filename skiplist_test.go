@@ -118,7 +118,6 @@ func TestSkipListByteOrdering(t *testing.T) {
 	keys := [][]byte{{0xFF}, {}, {0x00}, {0x00, 0x00}, []byte("10"), []byte("9"), []byte("a"), []byte("ab"), []byte("b")}
 	for i, k := range keys {
 		s.Put(k, []byte{byte(i)})
-		// s.Print()
 	}
 	for i, k := range keys {
 		got, ok := s.Get(k)
@@ -147,7 +146,6 @@ func TestSkipListMatchesMap(t *testing.T) {
 			got, ok := s.Get(k)
 			want, wantOK := model[string(k)]
 			if ok != wantOK || !bytes.Equal(got, want) {
-				s.Print()
 				t.Fatalf("op %d: Get(%q) = %v,%v want %v,%v", i, k, got, ok, want, wantOK)
 			}
 		}
