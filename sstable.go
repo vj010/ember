@@ -62,8 +62,17 @@ func WriteSSTable(path string, it EntryIterator) (SSTableInfo, error) {
 	}
 	// sync file and directory
 
-	ssTableFileHandle.Sync()
-	os.Rename(ssTableFile, path)
+	err = ssTableFileHandle.Sync()
+	if err != nil {
+		_ = removeFile(ssTableFile)
+		return SSTableInfo{}, err
+	}
+
+	err = os.Rename(ssTableFile, path)
+	if err != nil {
+		_ = removeFile(ssTableFile)
+		return SSTableInfo{}, err
+	}
 
 	dirPath := filepath.Dir(path)
 	dir, err := os.Open(dirPath)
@@ -71,7 +80,10 @@ func WriteSSTable(path string, it EntryIterator) (SSTableInfo, error) {
 		return SSTableInfo{}, err
 	}
 	defer dir.Close()
-	dir.Sync()
+	err = dir.Sync()
+	if err != nil {
+		return SSTableInfo{}, err
+	}
 
 	return ssTableWriteInfo, nil
 }
@@ -90,22 +102,22 @@ func writeSSTableData(writer *bufio.Writer, it EntryIterator) (SSTableInfo, erro
 		}
 		hasPreviousKey = true
 		record := Record{
-			Key:   it.Key(),
-			Value: it.Value(),
+			Key:   clone(it.Key()),
+			Value: clone(it.Value()),
 			Kind:  it.Kind(),
 		}
 		reusableBuffer = binary.AppendUvarint(reusableBuffer[:0], uint64(len(it.Key())))
 		indexEntries = append(indexEntries, SSTableIndexEntry{
 			offset: currentOffSet,
 			keyLen: clone(reusableBuffer),
-			key:    it.Key(),
+			key:    clone(it.Key()),
 		})
 		reusableBuffer = AppendRecord(reusableBuffer[:0], record)
 		writer.Write(reusableBuffer)
-		entryCount++
-		if currentKey == nil {
-			smallestKey = it.Key()
+		if entryCount <= 0 {
+			smallestKey = clone(it.Key())
 		}
+		entryCount++
 		currentKey = clone(it.Key())
 		currentOffSet += len(reusableBuffer)
 	}
@@ -120,7 +132,10 @@ func writeSSTableData(writer *bufio.Writer, it EntryIterator) (SSTableInfo, erro
 	if err != nil {
 		return SSTableInfo{}, err
 	}
-	writer.Flush()
+	err = writer.Flush()
+	if err != nil {
+		return SSTableInfo{}, err
+	}
 
 	return SSTableInfo{
 		Entries:     entryCount,

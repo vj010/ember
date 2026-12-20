@@ -373,3 +373,19 @@ func BenchmarkWriteSSTable(b *testing.B) {
 	}
 	b.SetBytes(info.Size)
 }
+
+func TestSSTableInfoReportsNonEmptySmallestKey(t *testing.T) {
+	s := NewSkipList()
+	for _, k := range []string{"b", "a", "c"} {
+		s.Put([]byte(k), []byte("v"))
+	}
+	it := s.NewIterator()
+	it.SeekToFirst()
+	info, err := WriteSSTable(filepath.Join(t.TempDir(), "t.sst"), it)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(info.SmallestKey) != "a" || string(info.LargestKey) != "c" {
+		t.Fatalf("SmallestKey, LargestKey = %q, %q; want \"a\", \"c\"", info.SmallestKey, info.LargestKey)
+	}
+}
